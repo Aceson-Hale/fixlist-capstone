@@ -1,37 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { API_URL } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useIsLoggedIn } from "@/lib/auth";
 
-type Health = { status: string; database: string };
-
+// The home page only sends people to the right place.
 export default function HomePage() {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [failed, setFailed] = useState(false);
+  const router = useRouter();
+  const isLoggedIn = useIsLoggedIn();
 
   useEffect(() => {
-    async function checkHealth() {
-      try {
-        const res = await fetch(`${API_URL}/health`);
-        if (!res.ok) throw new Error("Health check failed");
-        setHealth(await res.json());
-      } catch {
-        setFailed(true);
-      }
-    }
-    checkHealth();
-  }, []);
+    if (isLoggedIn !== null) router.replace(isLoggedIn ? "/jobs" : "/login");
+  }, [isLoggedIn, router]);
 
   return (
     <main>
-      <h1>FixList</h1>
-      {failed && <p className="error">Can&apos;t reach the server.</p>}
-      {!failed && !health && <p>Checking the server. This can take a minute if it was asleep…</p>}
-      {health && (
-        <p>
-          Server: {health.status}. Database: {health.database}.
-        </p>
-      )}
+      <p>Loading…</p>
     </main>
   );
 }
