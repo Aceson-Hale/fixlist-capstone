@@ -1,0 +1,17 @@
+# Installed packages
+node_modules/
+
+# Secrets: never commit these. The example files hold names only.
+.env
+.env.*
+!.env.example
+
+# Built or temporary files
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+*.log
+.DS_Store
