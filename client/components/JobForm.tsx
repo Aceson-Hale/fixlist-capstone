@@ -85,7 +85,7 @@ export default function JobForm({ job, customers }: { job?: Job; customers: Cust
             <input name="customerName" maxLength={100} required />
           </label>
           <label>
-            New customer&apos;s phone
+            New customer&apos;s phone (at least 10 digits)
             <input name="customerPhone" type="tel" maxLength={30} required />
           </label>
         </>

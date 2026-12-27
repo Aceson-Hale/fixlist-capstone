@@ -25,7 +25,7 @@ beforeAll(async () => {
   [alice, bob] = await Promise.all([newUser('alice@example.com'), newUser('bob@example.com')]);
 }, 120000);
 beforeEach(async () => {
-  customer = (await alice('post', '/customers', { name: 'Mrs Lee', phone: '555-0100' })).body;
+  customer = (await alice('post', '/customers', { name: 'Mrs Lee', phone: '555-555-0100' })).body;
   job = (await alice('post', '/jobs', details({ price: 80 }))).body;
 });
 afterEach(() => clearTestDatabase([Customer, Job]));
@@ -77,7 +77,7 @@ describe('my own jobs', () => {
   });
 
   test('the filters work alone and together', async () => {
-    const other = (await alice('post', '/customers', { name: 'Al', phone: '555-0101' })).body;
+    const other = (await alice('post', '/customers', { name: 'Al', phone: '555-555-0101' })).body;
     await alice('post', '/jobs', details({ title: 'B', status: 'done' }));
     await alice('post', '/jobs', details({ title: 'C', status: 'done', customerId: other.id }));
     const titles = async (query) =>
@@ -130,9 +130,28 @@ describe('bad input', () => {
   });
 
   test('answers 400 for a customer with no name or phone', async () => {
-    expect((await alice('post', '/customers', { phone: '555' })).status).toBe(400);
+    expect((await alice('post', '/customers', { phone: '555-555-0100' })).status).toBe(400);
     expect((await alice('post', '/customers', { name: 'Al' })).status).toBe(400);
   });
+});
+
+describe('phone numbers', () => {
+  const add = (phone) => alice('post', '/customers', { name: 'New Person', phone });
+
+  test.each(['12', 'banana', 'abcdefghij', '555-0100', '555-555-0100 ext', '1'.repeat(16), 5555550100])(
+    'answers 400 for %s',
+    async (phone) => {
+      expect((await add(phone)).status).toBe(400);
+      expect((await alice('get', '/customers')).body).toEqual([customer]);
+    }
+  );
+
+  test.each(['5555550101', '(555) 555-0101', '+1 555.555.0101', '+44 20 7946 0958'])(
+    'accepts %s',
+    async (phone) => {
+      expect((await add(phone)).status).toBe(201);
+    }
+  );
 });
 
 describe('duplicate customers', () => {
@@ -140,15 +159,15 @@ describe('duplicate customers', () => {
     (await person('post', '/customers', { name, phone })).status;
 
   test('answers 409 for the same name and phone, however they are typed', async () => {
-    expect(await add(alice, 'Mrs Lee', '555-0100')).toBe(409);
-    expect(await add(alice, ' mrs  LEE ', '(555) 0100')).toBe(409);
+    expect(await add(alice, 'Mrs Lee', '555-555-0100')).toBe(409);
+    expect(await add(alice, ' mrs  LEE ', '(555) 555 0100')).toBe(409);
     expect((await alice('get', '/customers')).body).toEqual([customer]);
   });
 
   test('allows a different phone or name, and the same customer for someone else', async () => {
-    expect(await add(alice, 'Mrs Lee', '555-0199')).toBe(201);
-    expect(await add(alice, 'Mr Lee', '555-0100')).toBe(201);
-    expect(await add(bob, 'Mrs Lee', '555-0100')).toBe(201);
+    expect(await add(alice, 'Mrs Lee', '555-555-0199')).toBe(201);
+    expect(await add(alice, 'Mr Lee', '555-555-0100')).toBe(201);
+    expect(await add(bob, 'Mrs Lee', '555-555-0100')).toBe(201);
   });
 });
 
@@ -184,7 +203,7 @@ describe("someone else's jobs and customers", () => {
   });
 
   test('answer 403 to view, edit or delete, and stay the same', async () => {
-    const mine = (await bob('post', '/customers', { name: 'Al', phone: '555-0101' })).body;
+    const mine = (await bob('post', '/customers', { name: 'Al', phone: '555-555-0101' })).body;
     for (const method of ['get', 'put', 'delete']) {
       const res = await bob(method, `/jobs/${job.id}`, details({ customerId: mine.id }));
       expect(res.status).toBe(403);
@@ -198,7 +217,7 @@ describe("someone else's jobs and customers", () => {
 
   test('the request body cannot choose the owner or the photo address', async () => {
     const { userId: aliceId } = await Job.findById(job.id);
-    const mine = await bob('post', '/customers', { name: 'Al', phone: '1', userId: aliceId });
+    const mine = await bob('post', '/customers', { name: 'Al', phone: '555-555-0101', userId: aliceId });
     const extra = { userId: aliceId, imageUrl: 'https://evil.example/x.png' };
     const created = await bob('post', '/jobs', details({ customerId: mine.body.id, ...extra }));
     expect(created.body.imageUrl).toBe(null);

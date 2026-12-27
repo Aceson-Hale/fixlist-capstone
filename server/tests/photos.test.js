@@ -41,7 +41,7 @@ beforeEach(async () => {
   savePhoto.mockResolvedValue(PHOTO_URL);
   deletePhoto.mockResolvedValue();
   jest.spyOn(console, 'error').mockImplementation(() => {});
-  const customer = (await alice('post', '/customers', { name: 'Mrs Lee', phone: '555' })).body;
+  const customer = (await alice('post', '/customers', { name: 'Mrs Lee', phone: '555-555-0100' })).body;
   const details = { title: 'Fix sink', address: '1 Main St', customerId: customer.id };
   job = (await alice('post', '/jobs', details)).body;
 });

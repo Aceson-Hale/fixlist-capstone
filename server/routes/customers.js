@@ -2,6 +2,7 @@ import express from 'express';
 import { requireAuth } from '../middleware/requireAuth.js';
 import Customer from '../models/Customer.js';
 import Job from '../models/Job.js';
+import { checkPhone } from '../utils/checkPhone.js';
 import { checkText } from '../utils/checkText.js';
 import { isId } from '../utils/isId.js';
 
@@ -12,7 +13,7 @@ router.use(requireAuth);
 const showCustomer = ({ id, name, phone }) => ({ id, name, phone });
 
 // Two customers match if they have the same name and phone number, ignoring
-// capitals, extra spaces, and how the number is written: (555) 0100 or 555-0100
+// capitals, extra spaces, and how the number is written: (555) 555-0100 or 555-555-0100
 function isSameCustomer(a, b) {
   const tidyName = (name) => name.trim().replace(/\s+/g, ' ').toLowerCase();
   const tidyPhone = (phone) => phone.replace(/\D/g, '');
@@ -28,7 +29,7 @@ router.get('/', async (req, res) => {
 // Add a customer
 router.post('/', async (req, res) => {
   const { name, phone } = req.body ?? {};
-  const problem = checkText(name, 'Customer name', 100) ?? checkText(phone, 'Phone', 30);
+  const problem = checkText(name, 'Customer name', 100) ?? checkPhone(phone);
   if (problem) return res.status(400).json({ error: problem });
 
   const myCustomers = await Customer.find({ userId: req.user.sub });

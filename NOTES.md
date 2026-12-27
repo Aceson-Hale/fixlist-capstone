@@ -22,3 +22,6 @@ Real mistakes found while building, and how each was fixed.
    It wasn't in the plan, so I chose to add it. My jobs now has a "Delete this
    customer" button when one is picked in the filter. The server refuses if the
    customer still has jobs.
+7. **Any text was accepted as a phone number (found by me in a guided code
+   review).** The check only looked for blank or too long, so "12" was saved. The
+   server now needs 10 to 15 digits. Older customers with short numbers still work.

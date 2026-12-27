@@ -58,15 +58,21 @@ async function run() {
   const wrong = await call('POST', '/login', { body: { email, password: 'not-the-password' } });
   check('a wrong password is refused (401)', wrong.status === 401, wrong.status);
 
+  const badPhone = await call('POST', '/customers', {
+    token,
+    body: { name: 'Throwaway Customer', phone: '12' },
+  });
+  check('a phone number that is too short is refused (400)', badPhone.status === 400, badPhone.status);
+
   const customer = await call('POST', '/customers', {
     token,
-    body: { name: 'Throwaway Customer', phone: '555-0100' },
+    body: { name: 'Throwaway Customer', phone: '555-555-0100' },
   });
   check('add a customer', customer.status === 201, customer.status);
 
   const twice = await call('POST', '/customers', {
     token,
-    body: { name: 'throwaway customer', phone: '(555) 0100' },
+    body: { name: 'throwaway customer', phone: '(555) 555 0100' },
   });
   check('the same customer twice is refused (409)', twice.status === 409, twice.status);
 

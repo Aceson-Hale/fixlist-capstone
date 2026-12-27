@@ -12,7 +12,7 @@ let workerJob;
 const setRole = (email, role) => User.updateOne({ email }, { role });
 
 async function addJob(person, title) {
-  const customer = await person('post', '/customers', { name: `${title} owner`, phone: '555' });
+  const customer = await person('post', '/customers', { name: `${title} owner`, phone: '555-555-0100' });
   const details = { title, address: '1 Main St', customerId: customer.body.id };
   return (await person('post', '/jobs', details)).body;
 }
