@@ -12,14 +12,16 @@ export async function apiFetch<T>(
   const headers = new Headers();
   const token = getToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  if (options.body !== undefined) headers.set("Content-Type", "application/json");
+  // For a file (FormData), the browser sets the Content-Type itself
+  const isFile = options.body instanceof FormData;
+  if (options.body !== undefined && !isFile) headers.set("Content-Type", "application/json");
 
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, {
       method: options.method,
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: isFile ? (options.body as FormData) : JSON.stringify(options.body),
     });
   } catch {
     throw new Error("Can't reach the server. Please try again in a minute.");

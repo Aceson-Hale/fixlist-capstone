@@ -1,9 +1,11 @@
 import express from 'express';
+import { receivePhoto } from '../middleware/receivePhoto.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import Customer from '../models/Customer.js';
 import Job, { STATUSES } from '../models/Job.js';
 import { checkText } from '../utils/checkText.js';
 import { isId } from '../utils/isId.js';
+import { deletePhoto, savePhoto } from '../utils/photoStorage.js';
 import { showJob } from '../utils/showJob.js';
 
 const router = express.Router();
@@ -91,7 +93,27 @@ router.put('/:id', loadMyJob, checkJobInput, async (req, res) => {
 // Delete a job
 router.delete('/:id', loadMyJob, async (req, res) => {
   await req.job.deleteOne();
+  // The job is gone either way, so a photo problem is only logged
+  if (req.job.imageUrl) {
+    await deletePhoto(req.job.id).catch((err) => console.error('Photo not deleted:', err.message));
+  }
   res.status(204).end();
+});
+
+// Add or replace a job's photo. Whose job it is gets checked before the file is read.
+router.post('/:id/image', loadMyJob, receivePhoto, async (req, res) => {
+  try {
+    req.job.imageUrl = await savePhoto(req.job.id, req.file.buffer);
+  } catch (err) {
+    // Cloudinary answers 400 when a file only looks like a photo
+    if (err.http_code === 400) {
+      return res.status(400).json({ error: 'That photo is damaged. Please try another one.' });
+    }
+    console.error('Photo not saved:', err.message);
+    return res.status(502).json({ error: 'The photo could not be saved. Please try again later.' });
+  }
+  await req.job.save();
+  res.json(showJob(await req.job.populate('customerId')));
 });
 
 export default router;

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import JobPhoto from "@/components/JobPhoto";
 import LoadState from "@/components/LoadState";
 import RequireLogin from "@/components/RequireLogin";
 import { apiFetch } from "@/lib/api";
@@ -80,6 +81,7 @@ function JobDetails() {
         </Link>
         <DeleteJob id={job.id} />
       </div>
+      <JobPhoto job={job} />
     </>
   );
 }
