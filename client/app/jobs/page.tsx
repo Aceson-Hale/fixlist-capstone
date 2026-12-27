@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import DeleteButton from "@/components/DeleteButton";
 import LoadState from "@/components/LoadState";
 import RequireLogin from "@/components/RequireLogin";
 import { formatPrice, STATUS_LABELS, type Customer, type Job } from "@/lib/types";
@@ -12,7 +13,13 @@ function JobList() {
   const [status, setStatus] = useState("");
   const customers = useLoad<Customer[]>("/customers");
   const jobs = useLoad<Job[]>(`/jobs?${new URLSearchParams({ customerId, status })}`);
+  const chosenCustomer = customers.data?.find((customer) => customer.id === customerId);
   const isFiltered = customerId !== "" || status !== "";
+
+  function handleCustomerDeleted() {
+    setCustomerId("");
+    customers.retry(); // loads the customer list again
+  }
 
   return (
     <>
@@ -60,6 +67,15 @@ function JobList() {
           </li>
         ))}
       </ul>
+      {chosenCustomer && (
+        <DeleteButton
+          key={chosenCustomer.id} // starts fresh when another customer is picked
+          label="Delete this customer"
+          question={`Delete ${chosenCustomer.name}?`}
+          path={`/customers/${chosenCustomer.id}`}
+          onDeleted={handleCustomerDeleted}
+        />
+      )}
     </>
   );
 }

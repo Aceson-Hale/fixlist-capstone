@@ -1,8 +1,8 @@
 // Checks the live API the way two strangers would use it: npm run check-live
 //
 // It only talks to the website, never to the database, so it can't clear
-// anything. It deletes only the jobs it made itself. Its two throwaway accounts
-// and one customer stay behind, because the app has no way to delete those.
+// anything. It deletes only the job and customer it made itself. Its two
+// throwaway accounts stay behind, because the app can't delete accounts.
 import { randomBytes } from 'node:crypto';
 
 const API = process.argv[2] ?? 'https://fixlist-capstone-api.onrender.com';
@@ -119,11 +119,17 @@ async function run() {
   const admin = await call('GET', '/admin/jobs', { token });
   check('a worker is kept out of the admin list (403)', admin.status === 403, admin.status);
 
+  const inUse = await call('DELETE', `/customers/${details.customerId}`, { token });
+  check('a customer with jobs is kept (409)', inUse.status === 409, inUse.status);
+
   const deleted = await call('DELETE', `/jobs/${id}`, { token });
   check('delete the job', deleted.status === 204, deleted.status);
   if (deleted.status === 204) myJobs.pop();
   const gone = await call('GET', `/jobs/${id}`, { token });
   check('the deleted job is gone (404)', gone.status === 404, gone.status);
+
+  const removed = await call('DELETE', `/customers/${details.customerId}`, { token });
+  check('delete the customer once they have no jobs', removed.status === 204, removed.status);
 }
 
 try {

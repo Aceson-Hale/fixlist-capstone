@@ -40,6 +40,7 @@ test('every route answers 401 without a token', async () => {
     ['get', `/jobs/${job.id}`],
     ['put', `/jobs/${job.id}`],
     ['delete', `/jobs/${job.id}`],
+    ['delete', `/customers/${customer.id}`],
   ];
   for (const [method, path] of routes) {
     expect((await request(app)[method](path)).status).toBe(401);
@@ -148,6 +149,30 @@ describe('duplicate customers', () => {
     expect(await add(alice, 'Mrs Lee', '555-0199')).toBe(201);
     expect(await add(alice, 'Mr Lee', '555-0100')).toBe(201);
     expect(await add(bob, 'Mrs Lee', '555-0100')).toBe(201);
+  });
+});
+
+describe('deleting a customer', () => {
+  const remove = async (person, id = customer.id) => {
+    const { status } = await person('delete', `/customers/${id}`);
+    return status;
+  };
+
+  test('answers 409 while they have a job, and works once they have none', async () => {
+    expect(await remove(alice)).toBe(409);
+    expect((await alice('get', `/jobs/${job.id}`)).body).toEqual(job);
+
+    await alice('delete', `/jobs/${job.id}`);
+    expect(await remove(alice)).toBe(204);
+    expect((await alice('get', '/customers')).body).toEqual([]);
+  });
+
+  test("answers 403 for someone else's, 404 for a missing one and 400 for a bad id", async () => {
+    await alice('delete', `/jobs/${job.id}`);
+    expect(await remove(bob)).toBe(403);
+    expect(await remove(alice, MISSING_ID)).toBe(404);
+    expect(await remove(alice, 'banana')).toBe(400);
+    expect((await alice('get', '/customers')).body).toEqual([customer]);
   });
 });
 

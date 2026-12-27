@@ -18,3 +18,7 @@ Real mistakes found while building, and how each was fixed.
 5. **Phones only offered the gallery, not the camera (found by me in the stranger
    test).** The photo box didn't ask for the camera. Phones now get a separate
    "Take a photo" choice.
+6. **There was no way to delete a customer (found by me in the stranger test).**
+   It wasn't in the plan, so I chose to add it. My jobs now has a "Delete this
+   customer" button when one is picked in the filter. The server refuses if the
+   customer still has jobs.

@@ -2,60 +2,15 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import DeleteButton from "@/components/DeleteButton";
 import JobPhoto from "@/components/JobPhoto";
 import LoadState from "@/components/LoadState";
 import RequireLogin from "@/components/RequireLogin";
-import { apiFetch } from "@/lib/api";
 import { formatPrice, STATUS_LABELS, type Job } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
 
-function DeleteJob({ id }: { id: string }) {
-  const router = useRouter();
-  const [isAsking, setIsAsking] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [error, setError] = useState("");
-
-  async function handleDelete() {
-    setIsDeleting(true);
-    setError("");
-    try {
-      await apiFetch(`/jobs/${id}`, { method: "DELETE" });
-      router.push("/jobs");
-    } catch (err) {
-      setError((err as Error).message);
-      setIsDeleting(false);
-    }
-  }
-
-  if (!isAsking) {
-    return (
-      <button type="button" className="danger" onClick={() => setIsAsking(true)}>
-        Delete
-      </button>
-    );
-  }
-  return (
-    <div>
-      <p>Delete this job? This can&apos;t be undone.</p>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="buttons">
-        <button type="button" className="danger" onClick={handleDelete} disabled={isDeleting}>
-          {isDeleting ? "Deleting…" : "Yes, delete it"}
-        </button>
-        <button type="button" onClick={() => setIsAsking(false)} disabled={isDeleting}>
-          Keep it
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function JobDetails() {
+  const router = useRouter();
   const { id } = useParams<{ id: string }>();
   const { data: job, error, retry } = useLoad<Job>(`/jobs/${id}`);
   if (!job) return <LoadState error={error} retry={retry} />;
@@ -79,7 +34,12 @@ function JobDetails() {
         <Link href={`/jobs/${job.id}/edit`} className="button">
           Edit
         </Link>
-        <DeleteJob id={job.id} />
+        <DeleteButton
+          label="Delete"
+          question="Delete this job?"
+          path={`/jobs/${job.id}`}
+          onDeleted={() => router.push("/jobs")}
+        />
       </div>
       <JobPhoto job={job} />
     </>

@@ -1,7 +1,9 @@
 import express from 'express';
 import { requireAuth } from '../middleware/requireAuth.js';
 import Customer from '../models/Customer.js';
+import Job from '../models/Job.js';
 import { checkText } from '../utils/checkText.js';
+import { isId } from '../utils/isId.js';
 
 const router = express.Router();
 
@@ -38,6 +40,24 @@ router.post('/', async (req, res) => {
 
   const customer = await Customer.create({ userId: req.user.sub, name, phone });
   res.status(201).json(showCustomer(customer));
+});
+
+// Delete one of my customers, but only if no job uses them
+router.delete('/:id', async (req, res) => {
+  if (!isId(req.params.id)) return res.status(400).json({ error: 'Invalid customer id' });
+  const customer = await Customer.findById(req.params.id);
+  if (!customer) return res.status(404).json({ error: 'Customer not found' });
+  if (!customer.userId.equals(req.user.sub)) {
+    return res.status(403).json({ error: 'This customer belongs to someone else' });
+  }
+  if (await Job.exists({ customerId: customer.id })) {
+    return res.status(409).json({
+      error: 'This customer still has jobs. Delete those jobs or change their customer first.',
+    });
+  }
+
+  await customer.deleteOne();
+  res.status(204).end();
 });
 
 export default router;
