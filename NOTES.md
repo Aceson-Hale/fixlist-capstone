@@ -25,3 +25,6 @@ Real mistakes found while building, and how each was fixed.
 7. **Any text was accepted as a phone number (found by me in a guided code
    review).** The check only looked for blank or too long, so "12" was saved. The
    server now needs 10 to 15 digits. Older customers with short numbers still work.
+8. **Broken requests got a server error (found in the security audit).** A bad web
+   address, an unknown text type or fake compression gave a 500. Nothing leaked,
+   but it was the caller's mistake, so the server now answers with a 4xx.

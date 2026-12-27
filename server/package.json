@@ -12,6 +12,7 @@
     "dev": "node --watch server.js",
     "try": "node tests/localServer.js",
     "check-live": "node scripts/checkLive.js",
+    "attack-live": "node scripts/attackLive.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
   "dependencies": {

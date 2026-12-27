@@ -11,7 +11,7 @@
 - **Deployed:** Next.js runs on Vercel, Express on Render, with data in MongoDB Atlas and photos on Cloudinary.
 - **Full CRUD:** I can add, view, edit and delete jobs. The server uses my token to allow only my own.
 - **Login:** passwords are saved as bcrypt hashes, and logging in gives a token that lasts one hour.
-- **Tests:** 73 automated tests run on a temporary database, and a script makes 32 checks on the live site.
+- **Tests:** 77 automated tests run on a temporary database, and a script makes 32 checks on the live site.
 
 **What the AI got wrong, and how I corrected it**
 

@@ -1,6 +1,7 @@
 import express from 'express';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
+import mainApp from '../app.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import User from '../models/User.js';
 import { logIn, newVisitor, PASSWORD, post, signUp } from './helpers.js';
@@ -83,6 +84,26 @@ describe('login', () => {
       expect((await post('/login', body)).status).toBe(400);
     }
   );
+});
+
+describe('broken requests', () => {
+  test.each([
+    ['unknown text type', { 'Content-Type': 'application/json; charset=foo' }],
+    ['unknown compression', { 'Content-Encoding': 'foo' }],
+    ['fake compression', { 'Content-Encoding': 'gzip' }],
+  ])('%s gets a clear 4xx, not a 500', async (_, headers) => {
+    const res = await post('/login', '{}').set({ 'Content-Type': 'application/json', ...headers });
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(res.status).toBeLessThan(500);
+    expect(res.body).toEqual({ error: 'That request could not be read' });
+  });
+
+  test('a broken web address gets 400', async () => {
+    const { token } = (await signUp('a@example.com').then(() => logIn('a@example.com'))).body;
+    const res = await request(mainApp).get('/jobs/%E0%A4%A').set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'That request could not be read' });
+  });
 });
 
 describe('attempt limit', () => {
