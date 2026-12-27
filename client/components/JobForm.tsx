@@ -72,7 +72,7 @@ export default function JobForm({ job, customers }: { job?: Job; customers: Cust
           <option value="">Choose a customer</option>
           {customerList.map((customer) => (
             <option key={customer.id} value={customer.id}>
-              {customer.name}
+              {customer.name} ({customer.phone})
             </option>
           ))}
           <option value={NEW_CUSTOMER}>+ Add a new customer</option>

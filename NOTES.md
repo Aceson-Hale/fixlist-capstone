@@ -11,3 +11,10 @@ Real mistakes found while building, and how each was fixed.
    used and people still see only their own jobs. The test now checks that.
 3. **The admin menu didn't fit on a phone (Stage 4).** "Log out" dropped to a
    second line for admins. Shortening the link to "All jobs" fixed it.
+4. **The same customer could be added twice (found by me in the stranger test).**
+   Nothing compared a new customer with the ones already saved. The server now
+   answers 409 if the name and phone match, ignoring capitals, spaces and how the
+   number is written. The customer lists also show phone numbers.
+5. **Phones only offered the gallery, not the camera (found by me in the stranger
+   test).** The photo box didn't ask for the camera. Phones now get a separate
+   "Take a photo" choice.

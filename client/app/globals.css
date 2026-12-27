@@ -144,3 +144,14 @@ dd {
   margin-bottom: 16px;
   border-radius: 6px;
 }
+
+/* Shown only on touch screens, like phones and tablets */
+.form .phone-only {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .form .phone-only {
+    display: grid;
+  }
+}

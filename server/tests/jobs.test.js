@@ -134,6 +134,23 @@ describe('bad input', () => {
   });
 });
 
+describe('duplicate customers', () => {
+  const add = async (person, name, phone) =>
+    (await person('post', '/customers', { name, phone })).status;
+
+  test('answers 409 for the same name and phone, however they are typed', async () => {
+    expect(await add(alice, 'Mrs Lee', '555-0100')).toBe(409);
+    expect(await add(alice, ' mrs  LEE ', '(555) 0100')).toBe(409);
+    expect((await alice('get', '/customers')).body).toEqual([customer]);
+  });
+
+  test('allows a different phone or name, and the same customer for someone else', async () => {
+    expect(await add(alice, 'Mrs Lee', '555-0199')).toBe(201);
+    expect(await add(alice, 'Mr Lee', '555-0100')).toBe(201);
+    expect(await add(bob, 'Mrs Lee', '555-0100')).toBe(201);
+  });
+});
+
 describe("someone else's jobs and customers", () => {
   test('are not in my lists, even when I filter by their customer', async () => {
     expect((await bob('get', '/jobs')).body).toEqual([]);

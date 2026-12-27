@@ -8,9 +8,12 @@ jest.unstable_mockModule('../utils/photoStorage.js', () => ({ savePhoto, deleteP
 
 // These must load after the pretend store is in place
 const { default: app } = await import('../app.js');
+const { default: Customer } = await import('../models/Customer.js');
 const { default: Job } = await import('../models/Job.js');
 const { newUser, logIn } = await import('./helpers.js');
-const { closeTestDatabase, connectTestDatabase } = await import('./testDatabase.js');
+const { clearTestDatabase, closeTestDatabase, connectTestDatabase } = await import(
+  './testDatabase.js'
+);
 
 const PHOTO_URL = 'https://photos.example/1.png';
 const PNG = Buffer.from('89504e470d0a1a0a0000', 'hex');
@@ -42,6 +45,7 @@ beforeEach(async () => {
   const details = { title: 'Fix sink', address: '1 Main St', customerId: customer.id };
   job = (await alice('post', '/jobs', details)).body;
 });
+afterEach(() => clearTestDatabase([Customer, Job]));
 afterAll(closeTestDatabase);
 
 test.each([['PNG', PNG], ['JPG', JPG], ['WEBP', WEBP]])('saves a %s photo', async (_, buffer) => {

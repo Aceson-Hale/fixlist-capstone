@@ -64,6 +64,12 @@ async function run() {
   });
   check('add a customer', customer.status === 201, customer.status);
 
+  const twice = await call('POST', '/customers', {
+    token,
+    body: { name: 'throwaway customer', phone: '(555) 0100' },
+  });
+  check('the same customer twice is refused (409)', twice.status === 409, twice.status);
+
   const details = { title: 'Live check', address: '1 Test St', customerId: customer.body?.id };
   const created = await call('POST', '/jobs', { token, body: details });
   check('create a job', created.status === 201, created.status);

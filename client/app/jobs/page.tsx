@@ -26,7 +26,7 @@ function JobList() {
             <option value="">All customers</option>
             {customers.data?.map((customer) => (
               <option key={customer.id} value={customer.id}>
-                {customer.name}
+                {customer.name} ({customer.phone})
               </option>
             ))}
           </select>
