@@ -14,12 +14,13 @@ export async function connectTestDatabase() {
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
 }
 
-export async function clearTestDatabase() {
+// Empties every collection, or only the ones given
+export async function clearTestDatabase(models = Object.values(mongoose.models)) {
   const { host, name } = mongoose.connection;
   if (host !== '127.0.0.1' || name !== TEST_DB_NAME) {
     throw new Error('STOPPED: not the test database, so nothing was cleared.');
   }
-  for (const model of Object.values(mongoose.models)) await model.deleteMany({});
+  for (const model of models) await model.deleteMany({});
 }
 
 export async function closeTestDatabase() {

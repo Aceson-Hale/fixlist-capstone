@@ -25,3 +25,12 @@ export function signUp(email, extra = {}) {
 export function logIn(email, password = PASSWORD) {
   return post('/login', { email, password });
 }
+
+// Makes an account and returns a function that sends requests as that person:
+// const alice = await newUser('alice@example.com'); await alice('get', '/jobs');
+export async function newUser(email) {
+  await signUp(email);
+  const { token } = (await logIn(email)).body;
+  return (method, path, body) =>
+    request(app)[method](path).set('Authorization', `Bearer ${token}`).send(body);
+}

@@ -7,7 +7,7 @@ import { logIn, newVisitor, PASSWORD, post, signUp } from './helpers.js';
 import { clearTestDatabase, closeTestDatabase, connectTestDatabase } from './testDatabase.js';
 
 beforeAll(connectTestDatabase, 120000);
-afterEach(clearTestDatabase);
+afterEach(() => clearTestDatabase());
 afterAll(closeTestDatabase);
 
 describe('signup', () => {
