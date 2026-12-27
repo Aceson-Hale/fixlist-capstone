@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { apiFetch } from "@/lib/api";
-import { saveToken } from "@/lib/auth";
+import { saveLogin } from "@/lib/auth";
+
+type LoginResult = { token: string; user: { role: string } };
 
 // The login and signup forms are the same, except signup also asks for a name.
 export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
@@ -24,11 +26,11 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         await apiFetch("/signup", { method: "POST", body: { name, email, password } });
         router.push("/login?notice=created");
       } else {
-        const { token } = await apiFetch<{ token: string }>("/login", {
+        const { token, user } = await apiFetch<LoginResult>("/login", {
           method: "POST",
           body: { email, password },
         });
-        saveToken(token);
+        saveLogin(token, user.role);
         router.push("/jobs");
       }
     } catch (err) {

@@ -4,6 +4,7 @@ import Customer from '../models/Customer.js';
 import Job, { STATUSES } from '../models/Job.js';
 import { checkText } from '../utils/checkText.js';
 import { isId } from '../utils/isId.js';
+import { showJob } from '../utils/showJob.js';
 
 const router = express.Router();
 
@@ -11,20 +12,6 @@ const STATUS_PROBLEM = `Status must be one of: ${STATUSES.join(', ')}`;
 
 // Every route below needs a login
 router.use(requireAuth);
-
-// The parts of a job we send back, with the customer's details filled in
-function showJob(job) {
-  const customer = job.customerId;
-  return {
-    id: job.id,
-    title: job.title,
-    address: job.address,
-    status: job.status,
-    price: job.price ?? null,
-    imageUrl: job.imageUrl ?? null,
-    customer: customer && { id: customer.id, name: customer.name, phone: customer.phone },
-  };
-}
 
 // For routes with an :id. Finds the job and makes sure it belongs to me.
 async function loadMyJob(req, res, next) {

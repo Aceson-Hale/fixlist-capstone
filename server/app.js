@@ -3,6 +3,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import { corsOptions } from './middleware/corsOptions.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import adminRouter from './routes/admin.js';
 import authRouter from './routes/auth.js';
 import customersRouter from './routes/customers.js';
 import jobsRouter from './routes/jobs.js';
@@ -27,6 +28,7 @@ app.get('/health', (req, res) => {
 app.use(authRouter);
 app.use('/customers', customersRouter);
 app.use('/jobs', jobsRouter);
+app.use('/admin', adminRouter);
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 

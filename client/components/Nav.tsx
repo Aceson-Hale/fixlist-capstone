@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { logOut, useIsLoggedIn } from "@/lib/auth";
+import { logOut, useIsAdmin, useIsLoggedIn } from "@/lib/auth";
 
 export default function Nav() {
   const isLoggedIn = useIsLoggedIn();
+  const isAdmin = useIsAdmin();
 
   return (
     <nav className="nav" aria-label="Main">
@@ -14,6 +15,7 @@ export default function Nav() {
       {isLoggedIn === true && (
         <>
           <Link href="/jobs">My jobs</Link>
+          {isAdmin && <Link href="/admin">All jobs</Link>}
           <button type="button" onClick={() => logOut()}>
             Log out
           </button>
