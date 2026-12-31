@@ -5,6 +5,7 @@ import Job from '../models/Job.js';
 import { checkPhone } from '../utils/checkPhone.js';
 import { checkText } from '../utils/checkText.js';
 import { isId } from '../utils/isId.js';
+import { notBuilt } from '../utils/notBuilt.js';
 
 const router = express.Router();
 
@@ -42,6 +43,11 @@ router.post('/', async (req, res) => {
   const customer = await Customer.create({ userId: req.user.sub, name, phone });
   res.status(201).json(showCustomer(customer));
 });
+
+// Placeholders: view and edit one of my customers. Both will need the same
+// owner check as the delete route below.
+router.get('/:id', notBuilt);
+router.put('/:id', notBuilt);
 
 // Delete one of my customers, but only if no job uses them
 router.delete('/:id', async (req, res) => {

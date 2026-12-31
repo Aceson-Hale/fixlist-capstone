@@ -10,7 +10,7 @@ export default function HomePage() {
   const isLoggedIn = useIsLoggedIn();
 
   useEffect(() => {
-    if (isLoggedIn !== null) router.replace(isLoggedIn ? "/jobs" : "/login");
+    if (isLoggedIn !== null) router.replace(isLoggedIn ? "/dashboard" : "/login");
   }, [isLoggedIn, router]);
 
   return (

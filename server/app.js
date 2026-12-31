@@ -6,6 +6,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import adminRouter from './routes/admin.js';
 import authRouter from './routes/auth.js';
 import customersRouter from './routes/customers.js';
+import dashboardRouter from './routes/dashboard.js';
 import jobsRouter from './routes/jobs.js';
 
 // Builds the app without starting it, so tests can import it.
@@ -20,7 +21,7 @@ app.use(cors(corsOptions));
 app.use(express.json());
 
 // Is the server awake, and has it reached the database? (1 means connected)
-app.get('/health', (req, res) => {
+app.get(['/api/health', '/health'], (req, res) => {
   const connected = mongoose.connection.readyState === 1;
   res.status(200).json({ status: 'ok', database: connected ? 'connected' : 'not connected' });
 });
@@ -28,6 +29,7 @@ app.get('/health', (req, res) => {
 app.use(authRouter);
 app.use('/customers', customersRouter);
 app.use('/jobs', jobsRouter);
+app.use('/dashboard', dashboardRouter);
 app.use('/admin', adminRouter);
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));

@@ -5,6 +5,7 @@ import Customer from '../models/Customer.js';
 import Job, { STATUSES } from '../models/Job.js';
 import { checkText } from '../utils/checkText.js';
 import { isId } from '../utils/isId.js';
+import { notBuilt } from '../utils/notBuilt.js';
 import { deletePhoto, savePhoto } from '../utils/photoStorage.js';
 import { showJob } from '../utils/showJob.js';
 
@@ -70,6 +71,10 @@ router.get('/', async (req, res) => {
   const jobs = await Job.find(filter).sort({ createdAt: -1 }).populate('customerId');
   res.json(jobs.map(showJob));
 });
+
+// Placeholder: my scheduled jobs from a given day on. It must stay above "/:id",
+// or "upcoming" would be treated as a job id.
+router.get('/upcoming', notBuilt);
 
 // View one job
 router.get('/:id', loadMyJob, async (req, res) => {

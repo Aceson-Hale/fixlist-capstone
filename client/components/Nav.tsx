@@ -14,7 +14,9 @@ export default function Nav() {
       </Link>
       {isLoggedIn === true && (
         <>
+          <Link href="/dashboard">Dashboard</Link>
           <Link href="/jobs">My jobs</Link>
+          <Link href="/customers">Customers</Link>
           {isAdmin && <Link href="/admin">All jobs</Link>}
           <button type="button" onClick={() => logOut()}>
             Log out

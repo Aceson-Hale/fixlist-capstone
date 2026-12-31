@@ -31,7 +31,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           body: { email, password },
         });
         saveLogin(token, user.role);
-        router.push("/jobs");
+        router.push("/dashboard");
       }
     } catch (err) {
       setError((err as Error).message);
